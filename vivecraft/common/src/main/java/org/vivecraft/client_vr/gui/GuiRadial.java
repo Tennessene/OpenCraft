@@ -5,6 +5,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
 import org.vivecraft.client.VivecraftVRMod;
 import org.vivecraft.client.gui.framework.screens.TwoHandedScreen;
 import org.vivecraft.client_vr.ClientDataHolderVR;
@@ -41,6 +43,24 @@ public class GuiRadial extends TwoHandedScreen {
                 .ifPresent(keymapping -> {
                     InputAction vrinputaction = MCVR.get().getInputAction(this.arr[index]);
                     String label = I18n.get(keymapping.getName());
+                    // show the item in hotbar slot keybinds instead of "Hotbar Slot N"
+                    String name = keymapping.getName();
+                    if (this.dh.vrSettings.radialShowItems && this.minecraft.player != null &&
+                        name.startsWith("key.hotbar."))
+                    {
+                        try {
+                            int slot = Integer.parseInt(name.substring("key.hotbar.".length()));
+                            if (Inventory.isHotbarSlot(slot - 1)) {
+                                ItemStack stack = this.minecraft.player.getInventory().getItem(slot - 1);
+                                label = slot + ": " + (stack.isEmpty() ? I18n.get("vivecraft.gui.radial.empty") :
+                                    stack.getHoverName().getString() +
+                                        (stack.getCount() > 1 ? " x" + stack.getCount() : "")
+                                );
+                            }
+                        } catch (NumberFormatException ignored) {
+                            // not a numbered hotbar key, keep the default label
+                        }
+                    }
                     if (vrinputaction != null &&
                         (vrinputaction.keyBinding.isDown() || MethodHolder.isKeyDown(vrinputaction.keyBinding.key)))
                     {

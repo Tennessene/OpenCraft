@@ -3,7 +3,7 @@
 This folder is a modified copy of [Vivecraft](https://github.com/Vivecraft/VivecraftMod) (LGPL-3.0; see [LICENSE.md](LICENSE.md) for the component licenses). It starts from two upstream Vivecraft branches, merged together:
 
 - `openxr` at `13eafae1` (2026-07-27): OpenXR support for Minecraft 26.2. Its Android/Quest start-up code was there but commented out (see 2026-12-16).
-- `Multiloader-26.3` at `fee45104` (2026-11-16): the Minecraft 26.3 port.
+- `Multiloader-26.3` at `64ab33eb` (2026-12-10, version 1.3.19): the Minecraft 26.3 port. First merged at `fee45104` (2026-11-16, version 1.3.18).
 
 QuestCraft's own Vivecraft fork (branch `OpenXR-26.2`) adds one commit on top of `openxr`: "Multiview Support 26.2" (`f9a4edbd`). That commit isn't included yet, because its Vulkan parts use classes Minecraft 26.3 removed. Without it, each eye is drawn in a separate pass, which costs performance on the headset.
 
@@ -38,5 +38,13 @@ Upstream ships the Android side of `DeviceCompat.java` commented out, so the mod
 Differences from QuestCraft:
 - `VLoader` still loads `vloader`, which Pojlib builds from source, not `qcxr`.
 - Not included: multiview, one swapchain per eye, drawing straight into the swapchain, and the changed default settings. Pojlib already turns VR and OpenXR on in the config at every launch.
+
+**Status:** it compiles. It hasn't been run on a headset.
+
+## 2026-12-16: merged upstream's newer 26.3 commits
+
+Merged `Multiloader-26.3` from `fee45104` to `64ab33eb` (19 commits, version 1.3.19). There were no conflicts. Upstream's edit to `provider/openvr_lwjgl/VRInputAction.java` landed in `provider/control/InputAction.java`, where the OpenXR branch had moved that code.
+
+Known gap: upstream's new "swap controls" setting only changes the SteamVR bindings, so it does nothing on a headset.
 
 **Status:** it compiles. It hasn't been run on a headset.

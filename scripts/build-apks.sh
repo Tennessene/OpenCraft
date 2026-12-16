@@ -89,6 +89,7 @@ for BR in "${BRANCHES[@]}"; do
     JDK="$(find_jdk17 || true)"
     [ -n "$JDK" ] || { echo "Building Vivecraft needs a JDK 17 or newer." >&2; exit 1; }
     echo "Building Vivecraft for $BR"
+    rm -rf "$WT/vivecraft/build/libs"  # jars from earlier versions would be picked up below
     (cd "$WT/vivecraft" && JAVA_HOME="$JDK" ./gradlew --quiet --no-daemon -Pplatforms=fabric :fabric:build -x test)
     JAR="$(ls "$WT"/vivecraft/build/libs/*-fabric.jar | head -1)"
     STAGE="$ART/stage"; mkdir -p "$STAGE/assets/bundled"

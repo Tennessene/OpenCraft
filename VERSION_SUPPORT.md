@@ -15,8 +15,8 @@ OpenCraft should work like the official Minecraft launcher: you can pick any rel
 |---|---|
 | 1.21.11 | Works end to end on a Quest 2, on `main`. Not yet retested on `mc-26.3`. |
 | Other listed versions (1.19.2 to 1.21.10) | Offered in the app, never tested in OpenCraft. |
-| 26.3 | Doesn't launch yet. Being fixed on `mc-26.3`. |
-| 26.4 | Not started. |
+| 26.3 | Hasn't launched yet. Its Quest VR code was switched on and upstream's 1.3.19 merged on 2026-12-16 (`mc-26.3`); not tested on a headset since. |
+| 26.4 | Not started. Upstream Vivecraft began a `Multiloader-26.4` branch on 2026-12-16, still unfinished. |
 | Version menu | Shows the hand-kept list in `pojlib/supportedVersions.json`. |
 | Default mods | Sodium and other performance mods install automatically on every listed version except 26.3. Iris isn't installed on any version. |
 
@@ -30,11 +30,11 @@ QuestCraft makes its Quest builds by changing upstream Vivecraft in the same few
 |---|---|
 | Re-enable the Android OpenXR code | Uncomments upstream's start-up code for standalone headsets and adds the OpenGL ES bindings the Quest needs |
 | Default settings | VR on, OpenXR instead of SteamVR, no VR on/off toggle, no update messages |
-| VR native library | Which native library the mod loads: `vloader` (built by Pojlib), or `qcxr` on QuestCraft's newest branches |
-| A 5-second wait at VR start-up | Gives QuestCraft's app time to get ready |
+| VR native library | Which native library the mod loads: `vloader` (built by Pojlib), or `qcxr` on QuestCraft's 1.20.1, 1.21.11 and 26.2 branches |
+| A 5-second wait at VR start-up | Gives QuestCraft's app time to get ready. Not on the three branches that load `qcxr` |
 | Controller fixes | Bindings for Quest, Pico and Index controllers; held items at the right angle |
-| Frame-timing fixes | 1.21.5 and newer |
-| Multiview | Draws both eyes in one pass, which is faster. Only on 1.21.11 and 26.2 |
+| Frame-timing fixes | Only on 1.21.5, 1.21.8 and 1.21.10 |
+| Multiview | Draws both eyes in one pass, which is faster. Only on 1.20.1, 1.21.11 and 26.2 |
 
 QuestCraft has Quest branches for **1.19.2, 1.19.4, 1.20.1, 1.20.4, 1.20.6, 1.21.1, 1.21.4, 1.21.5, 1.21.7, 1.21.8, 1.21.10, 1.21.11 and 26.2**. There is no Quest Vivecraft anywhere for the other versions from 1.18.2 up, so OpenCraft has to make those:
 - 1.18.2
@@ -56,7 +56,7 @@ Some versions are so close to a neighbour that one build may cover both, for exa
 
 OpenCraft shouldn't depend on anything that could disappear upstream. If Vivecraft, QuestCraft or anyone else deletes a branch, release or download, OpenCraft must still build and run.
 
-- **Our own Vivecraft fork.** Every version's Quest Vivecraft lives in an OpenCraft-owned repository, with full history. The current `vivecraft/` folder holds only 26.3. Two ways to hold the rest:
+- **Our own Vivecraft fork.** Every version's Quest Vivecraft lives in an OpenCraft-owned repository, with full history. The current `vivecraft/` folder holds only 26.3, which is also in the fork as `opencraft/26.3`. Two ways to hold the rest:
   - **A separate repository** with one branch per game version, forked from upstream Vivecraft. This keeps upstream's history and makes merging upstream fixes easy. Recommended.
   - **One folder per version inside this repository.** Simpler to find, but it makes this repository very large.
 - **Mirror the upstream branches we start from.** Keep copies of upstream Vivecraft's branches (`Multiloader-*`, `openxr`, `openxr-legacy`) and QuestCraft's `OpenXR-*` branches in our fork. A clone keeps full history, so these survive even if the originals are deleted.
@@ -161,7 +161,7 @@ Anything that's really closed source gets reimplemented in the open. Known items
 |---|---|
 | LightThinWrapper | Not included. OpenCraft's app replaces it. |
 | `pojlib/libs/unity-classes.jar` | Unity's own jar, needed only to compile. Replace with small stub classes. |
-| `qcxr` native library | Loaded by QuestCraft's newest Vivecraft branches. Where it comes from is unknown. If it's closed, our builds keep using the open `vloader` from Pojlib, extended where needed. |
+| `qcxr` native library | Loaded by QuestCraft's 1.20.1, 1.21.11 and 26.2 Vivecraft branches. Where it comes from is unknown. If it's closed, our builds keep using the open `vloader` from Pojlib, extended where needed. |
 | Java 21 runtime download | Unlicensed (see above). Replace with an open build. |
 | Microsoft sign-in app ID | Not closed source, but it's QuestCraft's. OpenCraft needs its own Azure app ID, approved by Mojang. |
 
@@ -208,12 +208,12 @@ Problems get explained, and fixed only once a fix is agreed.
 1. **Without the headset:**
    - finish the forks: copy QuestCraft's branches in and add the sync job
    - set up the sources mirror, with checksums in `mods.json`
-   - merge upstream's Vivecraft 1.3.19 into the 26.3 port
+   - merge upstream's Vivecraft 1.3.19 into the 26.3 port (done 2026-12-16)
 2. **On the headset, existing versions:** test 1.21.11 (the known-good version), then 1.21.5, then the rest of the current list.
 3. **26.3:** keep fixing until it launches and plays. Then add Sodium.
 4. **Fill the gaps:** build Quest Vivecraft for the versions QuestCraft never covered, starting with the easiest (1.19.1, then the other versions next to an existing branch).
 5. **Version menu:** switch it to the manifest, with automatic mod lookup.
-6. **26.4:** port Vivecraft, or start from upstream's release if one exists by then.
+6. **26.4:** start from upstream's `Multiloader-26.4` branch once it's finished, or port from our 26.3.
 7. **Replace closed-source and QuestCraft-hosted parts**, as each one comes up.
 
 ## Later: versions before 1.18.2

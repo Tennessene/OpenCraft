@@ -1,4 +1,5 @@
 // Modified for OpenCraft (2026-11-26): client brand name is OpenCraft; Java runtime, LWJGL natives and SDL3 settings are chosen per game version; the runtime is installed before the environment reads it.
+// Modified for OpenCraft (2026-12-16): 26.x versions load the APK's own OpenXR loader.
 package pojlib.util;
 
 import android.app.Activity;
@@ -265,6 +266,8 @@ public class JREUtils {
         userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);
         if (gameRuntime.usesSdl) {
             userArgs.add("-Dorg.lwjgl.sdl.libname=" + activity.getApplicationInfo().nativeLibraryDir + "/libSDL3.so");
+            // 26.x Vivecraft bundles a desktop Linux OpenXR loader, which LWJGL would otherwise pick first
+            userArgs.add("-Dorg.lwjgl.openxr.libname=" + activity.getApplicationInfo().nativeLibraryDir + "/libopenxr_loader.so");
             // the bundled LWJGL 3.4.1 natives don't include jemalloc
             userArgs.add("-Dorg.lwjgl.system.allocator=system");
             // Java 25 probes NUMA with get_mempolicy, which Android's app seccomp filter forbids (SIGSYS)

@@ -1,4 +1,5 @@
 // Modified for OpenCraft (2026-11-26): desktop OpenGL handoff reads native window/context handles from SDL3 and WGL/GLX instead of GLFW.
+// Modified for OpenCraft (2026-12-16): Quest (Android) OpenXR start-up switched on, following QuestCraft's OpenXR-26.2 branch; Vulkan handling is shared with Desktop.
 package org.vivecraft.client_vr.provider.openxr;
 
 import com.mojang.blaze3d.platform.Window;
@@ -21,6 +22,7 @@ import org.vivecraft.client_vr.render.RenderConfigException;
 import org.vivecraft.client_vr.render.helpers.graphics.GraphicsHelper;
 import org.vivecraft.client_vr.render.helpers.graphics.vulkan.VulkanHelper;
 import org.vivecraft.client_vr.settings.VRSettings;
+import org.vivecraft.util.VLoader;
 
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
@@ -252,82 +254,84 @@ public interface DeviceCompat {
         }
     }
 
-    class Mobile implements DeviceCompat {
+    /**
+     * Standalone Android headsets. OpenGL goes through OpenGL ES, Vulkan works the same as on desktop.
+     */
+    class Mobile extends Desktop {
 
         @Override
         public void initOpenXRLoader(MemoryStack stack) {
-            DeviceCompat.super.initOpenXRLoader(stack);
-//            VLoader.setupAndroid();
-//            XrLoaderInitInfoAndroidKHR initInfo = XrLoaderInitInfoAndroidKHR.calloc(stack).set(
-//                KHRLoaderInitAndroid.XR_TYPE_LOADER_INIT_INFO_ANDROID_KHR,
-//                NULL,
-//                VLoader.getDalvikVM(),
-//                VLoader.getDalvikActivity()
-//            );
-//
-//            KHRLoaderInit.xrInitializeLoaderKHR(XrLoaderInitInfoBaseHeaderKHR.create(initInfo.address()));
+            super.initOpenXRLoader(stack);
+            // lets the launcher know that the game takes over the headset now
+            VLoader.setupAndroid();
+            XrLoaderInitInfoAndroidKHR initInfo = XrLoaderInitInfoAndroidKHR.calloc(stack).set(
+                KHRLoaderInitAndroid.XR_TYPE_LOADER_INIT_INFO_ANDROID_KHR,
+                MemoryUtil.NULL,
+                VLoader.getDalvikVM(),
+                VLoader.getDalvikActivity()
+            );
+
+            int error = KHRLoaderInit.xrInitializeLoaderKHR(XrLoaderInitInfoBaseHeaderKHR.create(initInfo.address()));
+            if (error < 0) {
+                // creating the instance fails right after this, with an error the user gets to see
+                VRSettings.LOGGER.error("Vivecraft: xrInitializeLoaderKHR errored: {}", error);
+            }
         }
 
         @Override
         public String getGraphicsExtension() {
-            //return KHROpenGLESEnable.XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME;
-            return null;
+            return switch (GraphicsHelper.INSTANCE.getType()) {
+                case OPENGL -> KHROpenGLESEnable.XR_KHR_OPENGL_ES_ENABLE_EXTENSION_NAME;
+                case VULKAN -> super.getGraphicsExtension();
+            };
         }
-
-        @Override
-        public void checkRequirements(
-            MemoryStack stack, XrInstance instance, long systemID) throws RenderConfigException
-        {}
 
         @Override
         public XrSwapchainImageOpenGLKHR.Buffer createOpenglImageBuffers(MemoryStack stack, int imageCount) {
-//            XrSwapchainImageOpenGLKHR.Buffer swapchainImageBuffer = XrSwapchainImageOpenGLKHR.calloc(imageCount, stack);
-//            for (XrSwapchainImageOpenGLKHR image : swapchainImageBuffer) {
-//                image.type$Default();
-//            }
-//
-//            return swapchainImageBuffer;
-            return null;
-        }
+            // the OpenGL and OpenGL ES image structs only differ in their type
+            XrSwapchainImageOpenGLKHR.Buffer swapchainImageBuffer = XrSwapchainImageOpenGLKHR.calloc(imageCount, stack);
+            for (XrSwapchainImageOpenGLKHR image : swapchainImageBuffer) {
+                image.type(KHROpenGLESEnable.XR_TYPE_SWAPCHAIN_IMAGE_OPENGL_ES_KHR);
+            }
 
-        @Override
-        public XrSwapchainImageVulkanKHR.Buffer createVulkanImageBuffers(MemoryStack stack, int imageCount) {
-//            XrSwapchainImageVulkanKHR.Buffer swapchainImageBuffer = XrSwapchainImageVulkanKHR.calloc(imageCount, stack);
-//            for (XrSwapchainImageVulkanKHR image : swapchainImageBuffer) {
-//                image.type$Default();
-//            }
-//
-//
-            return null;
+            return swapchainImageBuffer;
         }
 
         @Override
         public long getInstanceCreateAddition(MemoryStack stack) {
-//            return XrInstanceCreateInfoAndroidKHR.calloc(stack).set(
-//                KHRAndroidCreateInstance.XR_TYPE_INSTANCE_CREATE_INFO_ANDROID_KHR,
-//                NULL,
-//                VLoader.getDalvikVM(),
-//                VLoader.getDalvikActivity()
-//            ).address();
-            return MemoryUtil.NULL;
+            return XrInstanceCreateInfoAndroidKHR.calloc(stack).set(
+                KHRAndroidCreateInstance.XR_TYPE_INSTANCE_CREATE_INFO_ANDROID_KHR,
+                MemoryUtil.NULL,
+                VLoader.getDalvikVM(),
+                VLoader.getDalvikActivity()
+            ).address();
         }
 
         @Override
         public long getSessionCreateAddition(MemoryStack stack, XrInstance instance, long systemID) {
-//            XrGraphicsRequirementsOpenGLESKHR graphicsRequirements = XrGraphicsRequirementsOpenGLESKHR.calloc(stack)
-//                  .type$Default();
-//            KHROpenGLESEnable.xrGetOpenGLESGraphicsRequirementsKHR(instance, systemID, graphicsRequirements);
-//            XrGraphicsBindingOpenGLESAndroidKHR graphicsBinding = XrGraphicsBindingOpenGLESAndroidKHR.calloc(stack);
-//            graphicsBinding.set(
-//                KHROpenGLESEnable.XR_TYPE_GRAPHICS_BINDING_OPENGL_ES_ANDROID_KHR,
-//                NULL,
-//                VLoader.getEGLDisplay(),
-//                VLoader.getEGLConfig(),
-//                VLoader.getEGLContext()
-//            );
-//
-//            return graphicsBinding;
-            return MemoryUtil.NULL;
+            return switch (GraphicsHelper.INSTANCE.getType()) {
+                case OPENGL -> {
+                    XrGraphicsRequirementsOpenGLESKHR graphicsRequirements = XrGraphicsRequirementsOpenGLESKHR
+                        .calloc(stack).type$Default();
+                    int error = KHROpenGLESEnable.xrGetOpenGLESGraphicsRequirementsKHR(instance, systemID,
+                        graphicsRequirements);
+                    MCOpenXR.logError(error, "xrGetOpenGLESGraphicsRequirementsKHR", "");
+
+                    long display = VLoader.getEGLDisplay();
+                    long context = VLoader.getEGLContext();
+                    if (display == MemoryUtil.NULL || context == MemoryUtil.NULL) {
+                        throw new IllegalStateException("No current EGL context to hand to OpenXR.");
+                    }
+                    yield XrGraphicsBindingOpenGLESAndroidKHR.calloc(stack).set(
+                        KHROpenGLESEnable.XR_TYPE_GRAPHICS_BINDING_OPENGL_ES_ANDROID_KHR,
+                        MemoryUtil.NULL,
+                        display,
+                        VLoader.getEGLConfig(),
+                        context
+                    ).address();
+                }
+                case VULKAN -> super.getSessionCreateAddition(stack, instance, systemID);
+            };
         }
     }
 }

@@ -48,6 +48,7 @@ Pojlib builds into its own library (`Pojlib-release.aar`), which the Unity app l
 |---|---|---|---|
 | Vivecraft with OpenXR, ported to 26.3 | `vivecraft/`, built into the mod jar the APK carries | LGPL-3.0 | [Vivecraft/VivecraftMod](https://github.com/Vivecraft/VivecraftMod) branches `openxr` and `Multiloader-26.3`; changes in [`vivecraft/MODIFICATIONS.md`](vivecraft/MODIFICATIONS.md) |
 | LWJGL 3.4.1 Android build (jars and arm64 natives, with FreeType, shaderc, libspng, VMA and tinyfiledialogs) | `pojlib/src/main/assets/lwjgl/3.4.1/` | BSD-3-Clause (LWJGL); bundled libraries under their own permissive licences | [AngelAuraMC/lwjgl3](https://github.com/AngelAuraMC/lwjgl3), as built by [Amethyst](https://github.com/AngelAuraMC/Amethyst-Android) |
+| LWJGL-style OpenXR bindings for Android and OpenGL ES (seven classes) | `vivecraft/common/src/main/java/org/lwjgl/openxr/` | BSD-3-Clause | [QuestCraftPlusPlus/VivecraftMod](https://github.com/QuestCraftPlusPlus/VivecraftMod) branch `OpenXR-26.2` |
 | SDL 3.4.20 | built from source by `pojlib/scripts/build-sdl3.sh` | Zlib | [libsdl-org/SDL](https://github.com/libsdl-org/SDL) |
 | Apache Commons Compress, XZ for Java | bundled | Apache-2.0, 0BSD | [apache/commons-compress](https://github.com/apache/commons-compress), [tukaani-project/xz-java](https://github.com/tukaani-project/xz-java) |
 | Java 25 runtime | downloaded at runtime | GPL-2.0 with Classpath Exception (OpenJDK) | [AngelAuraMC/angelauramc-openjdk-build](https://github.com/AngelAuraMC/angelauramc-openjdk-build) |
